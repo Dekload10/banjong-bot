@@ -1,0 +1,14 @@
+#!/bin/bash
+# บรรจง (Banjong) - สคริปต์เรียกดูสรุปงานผ่าน Terminal
+# คำสั่งเรียกใช้: ./banjong summary
+
+# อัปเดตเป็น URL ใหม่เรียบร้อยครับ
+WORKER_URL="https://banjong-bot.banjong-team.workers.dev/"
+
+if [ "$1" == "summary" ]; then
+    curl -s -X POST $WORKER_URL \
+         -H "Content-Type: application/json" \
+         -d '{"command": "summary"}' | jq -r .summary
+else
+    echo "บรรจง: ไม่เข้าใจคำสั่งครับ (ลองใช้ summary)"
+fi

@@ -1,0 +1,17 @@
+name = "banjong-bot"
+main = "src/index.js"
+compatibility_date = "2024-04-01"
+
+[vars]
+# LINE_CHANNEL_ACCESS_TOKEN and LINE_CHANNEL_SECRET should be set using:
+# wrangler secret put LINE_CHANNEL_ACCESS_TOKEN
+# wrangler secret put LINE_CHANNEL_SECRET
+# Do not hardcode secrets in this file!
+
+[[d1_databases]]
+binding = "BANJONG_DB"
+database_name = "banjong-db"
+database_id = "22d8f15b-defc-486e-affc-4df497d4c26b"
+
+[triggers]
+crons = ["30 16 * * *"]
