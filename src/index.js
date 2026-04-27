@@ -194,8 +194,8 @@ function generateDashboardHtml() {
     .input-box:focus { border-color: var(--primary); background: white; }
     
     /* Project List Redesign */
-    .pj-list-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: #FAFAFA; border: 1px solid #F2F2F7; border-radius: 14px; margin-bottom: 8px; }
-    .action-btn-sm { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none; transition: 0.2s; }
+    .pj-list-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: #FAFAFA; border: 1px solid #F2F2F7; border-radius: 12px; margin-bottom: 6px; }
+    .action-btn-sm { width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none; transition: 0.2s; }
     .action-btn-sm:active { transform: scale(0.85); }
     .btn-edit { color: #007AFF; background: #E8F5FF; }
     .btn-del { color: #FF3B30; background: #FFF0F0; }
@@ -208,6 +208,13 @@ function generateDashboardHtml() {
     #undo-toast { position: fixed; bottom: 100px; left: 20px; right: 20px; background: #333; color: white; padding: 12px 20px; border-radius: 15px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; z-index: 2000; transform: translateY(200px); transition: 0.4s cubic-bezier(0.1, 0.5, 0.1, 1); box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
     #undo-toast.show { transform: translateY(0); }
     .undo-btn { color: var(--primary); font-weight: 700; cursor: pointer; padding: 5px 10px; transition: 0.2s; }
+
+    /* Project Manager Form Styling */
+    #pj-form-area { transition: 0.3s; border: 1px solid #FFECF3; padding: 12px !important; margin-top: 5px; }
+    #pj-form-area.editing { border: 1.5px solid #007AFF; background: #F7FAFF; }
+    .pj-list-empty { text-align: center; padding: 15px; color: #AEAEB2; font-size: 11px; }
+    .color-input-group { display: flex; align-items: center; gap: 8px; background: #F8F8F8; padding: 6px 10px; border-radius: 10px; margin-bottom: 12px; }
+    .hex-input { border: none; background: none; font-family: monospace; font-size: 13px; font-weight: 600; width: 75px; outline: none; color: var(--text); }
 
     /* Premium Form Inputs - GRID POWER */
     .chips-container { display: flex; gap: 8px; flex-wrap: wrap; padding-bottom: 5px; margin-bottom: 12px; }
@@ -254,17 +261,30 @@ function generateDashboardHtml() {
   </div>
 
   <div id="settings-sheet">
-    <h3 style="margin-top:0; font-size:18px;">⚙️ ตั้งค่าโปรเจกต์</h3>
-    <div id="pj-manager-list" style="margin-bottom:15px; max-height:220px; overflow-y:auto; padding: 4px;"></div>
-    <div id="pj-form-area" style="background:#FDFDFD; border:1.5px dashed #F2F2F7; border-radius:18px; padding:15px; margin-top:15px;">
-      <h4 id="pj-form-title" style="margin:0 0 12px; font-size:14px; color:var(--primary);">+ เพิ่มโปรเจกต์</h4>
-      <input id="new-pj-name" type="text" class="input-box" placeholder="ชื่อโปรเจกต์...">
-      <div style="display:flex; gap:12px; align-items:center; margin-bottom:15px;"><label style="font-size:12px; font-weight:700; color:var(--sub);">สีประจำ:</label><input id="new-pj-color" type="color" style="border:none; width:44px; height:32px; padding:0; background:none; cursor:pointer;" value="#FF007F"></div>
-      <button id="pj-submit-btn" class="btn-save" style="width:100%;" onclick="manageProject('add')">เพิ่มโปรเจกต์</button>
-      <button id="pj-submit-btn-edit" class="btn-save" style="width:100%; background:#007AFF; display:none;" onclick="manageProject('edit')">บันทึกการแก้ไข</button>
-      <button id="pj-cancel-btn" class="btn-cancel" style="width:100%; margin-top:10px; display:none;" onclick="resetPjForm()">ยกเลิก</button>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3 style="margin:0; font-size:16px;">⚙️ ตั้งค่าโปรเจกต์</h3>
+      <button class="action-btn-sm" style="background:#F2F2F7; color:var(--sub);" onclick="closeAll()">✕</button>
     </div>
-    <button class="btn-cancel" style="width:100%; margin-top:25px;" onclick="closeAll()">ปิดหน้าต่าง</button>
+    
+    <div id="pj-manager-list" style="margin-bottom:15px; max-height:180px; overflow-y:auto; padding:2px;"></div>
+    
+    <div id="pj-form-area" style="background:#FDFDFD; border-radius:15px; margin-top:5px;">
+      <h4 id="pj-form-title" style="margin:0 0 10px; font-size:13px; color:var(--primary);">+ เพิ่มโปรเจกต์</h4>
+      
+      <input id="new-pj-name" type="text" class="input-box" placeholder="ชื่อโปรเจกต์..." style="margin-bottom:10px; padding:10px; font-size:14px;">
+      
+      <div class="color-input-group">
+        <label style="font-size:11px; font-weight:700; color:var(--sub); flex:1;">สีโปรเจกต์</label>
+        <input id="new-pj-hex" type="text" class="hex-input" value="#FF007F" oninput="syncColor('hex')">
+        <input id="new-pj-color" type="color" style="border:none; width:30px; height:24px; padding:0; background:none; cursor:pointer;" value="#FF007F" oninput="syncColor('picker')">
+      </div>
+      
+      <div style="display:flex; gap:8px;">
+        <button id="pj-submit-btn" class="btn-save" style="height:40px; font-size:13px;" onclick="manageProject('add')">เพิ่มโปรเจกต์</button>
+        <button id="pj-submit-btn-edit" class="btn-save" style="height:40px; font-size:13px; background:#007AFF; display:none;" onclick="manageProject('edit')">บันทึก</button>
+        <button id="pj-cancel-btn" class="btn-cancel" style="height:40px; font-size:13px; padding:0 15px; display:none;" onclick="resetPjForm()">ยกเลิก</button>
+      </div>
+    </div>
   </div>
 
   <div id="bottom-sheet">
@@ -394,14 +414,66 @@ function generateDashboardHtml() {
       document.getElementById('pj-manager-list').innerHTML = html || '<div style="text-align:center; padding:20px; color:var(--sub); font-size:12px;">ยังไม่มีโปรเจกต์</div>';
     }
 
-    function startEditProject(id, n, c) { currentPjEditId = id; document.getElementById('pj-form-title').innerText = '📝 แก้ไขโปรเจกต์'; document.getElementById('new-pj-name').value = n; document.getElementById('new-pj-color').value = c; document.getElementById('pj-submit-btn').style.display = 'none'; document.getElementById('pj-submit-btn-edit').style.display = 'block'; document.getElementById('pj-cancel-btn').style.display = 'block'; }
-    function resetPjForm() { currentPjEditId = null; document.getElementById('pj-form-title').innerText = '+ เพิ่มโปรเจกต์'; document.getElementById('new-pj-name').value = ''; document.getElementById('pj-submit-btn').style.display = 'block'; document.getElementById('pj-submit-btn-edit').style.display = 'none'; document.getElementById('pj-cancel-btn').style.display = 'none'; }
+    function syncColor(type) {
+      const hex = document.getElementById('new-pj-hex');
+      const picker = document.getElementById('new-pj-color');
+      if(type === 'hex') {
+        let val = hex.value;
+        if(val.indexOf('#') !== 0) val = '#' + val;
+        if(/^#[0-9A-F]{6}$/i.test(val)) picker.value = val;
+      } else {
+        hex.value = picker.value.toUpperCase();
+      }
+    }
+
+    function startEditProject(id, n, c) { 
+      currentPjEditId = id; 
+      document.getElementById('pj-form-title').innerText = '📝 แก้ไขโปรเจกต์'; 
+      document.getElementById('pj-form-area').classList.add('editing');
+      document.getElementById('new-pj-name').value = n; 
+      document.getElementById('new-pj-color').value = c; 
+      document.getElementById('new-pj-hex').value = c.toUpperCase();
+      document.getElementById('pj-submit-btn').style.display = 'none'; 
+      document.getElementById('pj-submit-btn-edit').style.display = 'block'; 
+      document.getElementById('pj-cancel-btn').style.display = 'block'; 
+    }
+    function resetPjForm() { 
+      currentPjEditId = null; 
+      document.getElementById('pj-form-title').innerText = '+ เพิ่มโปรเจกต์ใหม่'; 
+      document.getElementById('pj-form-area').classList.remove('editing');
+      document.getElementById('new-pj-name').value = ''; 
+      document.getElementById('new-pj-color').value = '#FF007F';
+      document.getElementById('new-pj-hex').value = '#FF007F';
+      document.getElementById('pj-submit-btn').style.display = 'block'; 
+      document.getElementById('pj-submit-btn-edit').style.display = 'none'; 
+      document.getElementById('pj-cancel-btn').style.display = 'none'; 
+    }
     async function manageProject(action, id) { 
-      const n = document.getElementById('new-pj-name').value; const c = document.getElementById('new-pj-color').value; 
+      const n = document.getElementById('new-pj-name').value; 
+      const c = document.getElementById('new-pj-hex').value; 
       if(action !== 'delete' && !n) return; 
-      if(action === 'delete' && !confirm('ลบโปรเจกต์นี้?')) return; 
-      const res = await fetch(API_URL+'/api/manage-project', {method:'POST', body:JSON.stringify({action, id: id || currentPjEditId, name:n, color:c}), headers:{'Content-Type':'application/json', 'x-user-id':myUserId}}); 
-      if(res.ok) { resetPjForm(); await loadData(); } 
+      if(action === 'delete' && !confirm('⚠️ ยืนยันการลบโปรเจกต์นี้?')) return; 
+      
+      const btn = (action === 'edit') ? document.getElementById('pj-submit-btn-edit') : document.getElementById('pj-submit-btn');
+      const originalText = btn ? btn.innerText : '';
+      if(btn) { btn.innerText = 'กำลังบันทึก...'; btn.disabled = true; }
+
+      try {
+        const res = await fetch(API_URL+'/api/manage-project', {
+          method:'POST', 
+          body:JSON.stringify({action, id: id || currentPjEditId, name:n, color:c}), 
+          headers:{'Content-Type':'application/json', 'x-user-id':myUserId}
+        }); 
+        if(res.ok) { 
+          resetPjForm(); 
+          await loadData(); 
+        } 
+      } catch(e) {
+        console.error(e);
+        alert('เกิดข้อผิดพลาดในการบันทึกข้อมูล');
+      } finally {
+        if(btn) { btn.innerText = originalText; btn.disabled = false; }
+      }
     }
     
     function switchLane(l) { currentLane = l; render(); }
